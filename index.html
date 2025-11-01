@@ -1,0 +1,520 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Solucionador Matemático Universal</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/mathjs/11.11.0/math.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 50%, #f093fb 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        .card {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 30px;
+            margin-bottom: 20px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+        }
+
+        .header {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        .header h1 {
+            color: white;
+            font-size: 2em;
+        }
+
+        .icon {
+            width: 40px;
+            height: 40px;
+            color: #ffd700;
+        }
+
+        label {
+            display: block;
+            color: white;
+            font-weight: 600;
+            margin-bottom: 10px;
+            font-size: 1.1em;
+        }
+
+        textarea {
+            width: 100%;
+            height: 150px;
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            padding: 15px;
+            font-size: 16px;
+            resize: vertical;
+            font-family: 'Courier New', monospace;
+        }
+
+        textarea::placeholder {
+            color: rgba(255, 255, 255, 0.5);
+        }
+
+        textarea:focus {
+            outline: 2px solid #ffd700;
+        }
+
+        .buttons-grid {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin: 15px 0;
+        }
+
+        .btn-symbol {
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            border: none;
+            padding: 10px 15px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: all 0.3s;
+        }
+
+        .btn-symbol:hover {
+            background: rgba(255, 255, 255, 0.3);
+            transform: translateY(-2px);
+        }
+
+        .actions {
+            display: flex;
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .btn-solve {
+            flex: 1;
+            background: linear-gradient(135deg, #ffd700 0%, #ff8c00 100%);
+            color: white;
+            border: none;
+            padding: 15px;
+            border-radius: 10px;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .btn-solve:hover {
+            transform: scale(1.05);
+            box-shadow: 0 5px 20px rgba(255, 215, 0, 0.4);
+        }
+
+        .btn-clear {
+            background: rgba(239, 68, 68, 0.8);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 10px;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .btn-clear:hover {
+            background: rgba(239, 68, 68, 1);
+        }
+
+        .error {
+            background: rgba(239, 68, 68, 0.2);
+            border: 2px solid #ef4444;
+            color: white;
+            padding: 15px;
+            border-radius: 10px;
+            margin-top: 20px;
+        }
+
+        .result {
+            background: rgba(34, 197, 94, 0.2);
+            border: 2px solid #22c55e;
+            border-radius: 10px;
+            padding: 25px;
+            margin-top: 20px;
+        }
+
+        .result-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .result-header h3 {
+            color: white;
+            font-size: 1.5em;
+        }
+
+        .btn-copy {
+            background: transparent;
+            border: none;
+            color: white;
+            cursor: pointer;
+            padding: 8px;
+            border-radius: 5px;
+            transition: all 0.3s;
+        }
+
+        .btn-copy:hover {
+            background: rgba(255, 255, 255, 0.2);
+            color: #ffd700;
+        }
+
+        .steps {
+            margin: 20px 0;
+        }
+
+        .step {
+            color: white;
+            margin: 10px 0;
+            font-size: 16px;
+        }
+
+        .step-number {
+            color: #ffd700;
+            font-weight: bold;
+        }
+
+        .final-result {
+            margin-top: 20px;
+            padding-top: 20px;
+            border-top: 2px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .final-result div {
+            color: #ffd700;
+            font-size: 24px;
+            font-family: 'Courier New', monospace;
+            word-break: break-all;
+        }
+
+        .history {
+            margin-top: 20px;
+        }
+
+        .history-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .history-header h2 {
+            color: white;
+            font-size: 1.3em;
+        }
+
+        .btn-clear-history {
+            background: transparent;
+            border: none;
+            color: rgba(255, 255, 255, 0.7);
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        .btn-clear-history:hover {
+            color: white;
+        }
+
+        .history-item {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 10px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .history-item:hover {
+            background: rgba(255, 255, 255, 0.2);
+        }
+
+        .history-time {
+            color: rgba(255, 255, 255, 0.7);
+            font-size: 12px;
+            margin-bottom: 5px;
+        }
+
+        .history-input {
+            color: white;
+            font-family: 'Courier New', monospace;
+            font-size: 14px;
+            margin-bottom: 8px;
+        }
+
+        .history-output {
+            color: #ffd700;
+            font-family: 'Courier New', monospace;
+        }
+
+        .examples {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 15px;
+            padding: 20px;
+        }
+
+        .examples h3 {
+            color: white;
+            margin-bottom: 15px;
+        }
+
+        .examples div {
+            color: rgba(255, 255, 255, 0.8);
+            font-size: 14px;
+            margin: 8px 0;
+        }
+
+        .examples code {
+            background: rgba(0, 0, 0, 0.3);
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-family: 'Courier New', monospace;
+        }
+
+        .hidden {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="card">
+            <div class="header">
+                <svg class="icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z"></path>
+                </svg>
+                <h1>Solucionador Matemático</h1>
+            </div>
+
+            <div>
+                <label>Ingresa tu problema matemático:</label>
+                <textarea id="input" placeholder="Ejemplo: 2^3 + sqrt(16) * 5
+derivada de x^2 + 3x
+sin(pi/2)
+[1, 2; 3, 4] * [5; 6]"></textarea>
+            </div>
+
+            <div class="buttons-grid">
+                <button class="btn-symbol" onclick="insertText('sqrt(')">√</button>
+                <button class="btn-symbol" onclick="insertText('^')">^</button>
+                <button class="btn-symbol" onclick="insertText('pi')">π</button>
+                <button class="btn-symbol" onclick="insertText('sin(')">sin</button>
+                <button class="btn-symbol" onclick="insertText('cos(')">cos</button>
+                <button class="btn-symbol" onclick="insertText('tan(')">tan</button>
+                <button class="btn-symbol" onclick="insertText('log(')">log</button>
+                <button class="btn-symbol" onclick="insertText('abs(')">|x|</button>
+            </div>
+
+            <div class="actions">
+                <button class="btn-solve" onclick="solve()">⚡ Resolver</button>
+                <button class="btn-clear" onclick="clearAll()">🗑️ Limpiar</button>
+            </div>
+
+            <div id="error" class="error hidden"></div>
+            <div id="result" class="result hidden"></div>
+        </div>
+
+        <div id="historySection" class="card hidden">
+            <div class="history-header">
+                <h2>Historial</h2>
+                <button class="btn-clear-history" onclick="clearHistory()">Limpiar historial</button>
+            </div>
+            <div id="history"></div>
+        </div>
+
+        <div class="examples">
+            <h3>💡 Ejemplos de uso:</h3>
+            <div>• Álgebra: <code>2x + 5 = 15</code> (evalúa: <code>(15-5)/2</code>)</div>
+            <div>• Cálculo: <code>derivada de x^2 + 3x</code></div>
+            <div>• Trigonometría: <code>sin(pi/4) + cos(pi/3)</code></div>
+            <div>• Matrices: <code>[1, 2; 3, 4] * [5; 6]</code></div>
+            <div>• Raíces: <code>sqrt(144) + sqrt(81)</code></div>
+        </div>
+    </div>
+
+    <script>
+        let history = [];
+
+        function insertText(text) {
+            const input = document.getElementById('input');
+            const cursorPos = input.selectionStart;
+            const textBefore = input.value.substring(0, cursorPos);
+            const textAfter = input.value.substring(cursorPos);
+            input.value = textBefore + text + textAfter;
+            input.focus();
+            input.setSelectionRange(cursorPos + text.length, cursorPos + text.length);
+        }
+
+        function solve() {
+            const input = document.getElementById('input').value;
+            const errorDiv = document.getElementById('error');
+            const resultDiv = document.getElementById('result');
+
+            errorDiv.classList.add('hidden');
+            resultDiv.classList.add('hidden');
+
+            if (!input.trim()) {
+                showError('Por favor ingresa un problema matemático');
+                return;
+            }
+
+            try {
+                let solution;
+                let steps = [];
+                let inputClean = input.trim();
+
+                if (inputClean.includes('derivada') || inputClean.includes('derivative')) {
+                    const expr = inputClean.replace(/derivada\s+(de\s+)?/gi, '').replace(/derivative\s+(of\s+)?/gi, '');
+                    try {
+                        const derivative = math.derivative(expr, 'x').toString();
+                        solution = derivative;
+                        steps.push(`Expresión original: ${expr}`);
+                        steps.push(`Derivada respecto a x: ${derivative}`);
+                    } catch (e) {
+                        solution = 'No se pudo calcular la derivada. Verifica la sintaxis.';
+                    }
+                } else if (inputClean.includes('integral') || inputClean.includes('integrate')) {
+                    solution = 'Para integrales complejas, usa la calculadora básica. Ejemplo: integral de x^2 es x^3/3 + C';
+                    steps.push('Nota: Las integrales requieren análisis manual para resultados precisos');
+                } else if (inputClean.includes('sistema') || inputClean.includes('system')) {
+                    solution = 'Sistemas de ecuaciones: Usa formato de matriz [a, b; c, d] o evalúa cada ecuación por separado';
+                    steps.push('Tip: Separa las ecuaciones y resuélvelas individualmente');
+                } else {
+                    let processed = inputClean
+                        .replace(/×/g, '*')
+                        .replace(/÷/g, '/')
+                        .replace(/π/g, 'pi')
+                        .replace(/√/g, 'sqrt');
+
+                    const evaluated = math.evaluate(processed);
+                    
+                    if (typeof evaluated === 'object' && evaluated.entries) {
+                        solution = math.format(evaluated, { precision: 14 });
+                    } else {
+                        solution = typeof evaluated === 'number' ? 
+                            math.format(evaluated, { precision: 14 }) : 
+                            evaluated.toString();
+                    }
+                    
+                    steps.push(`Expresión: ${inputClean}`);
+                    steps.push(`Resultado: ${solution}`);
+                }
+
+                showResult(inputClean, solution, steps);
+                addToHistory(inputClean, solution);
+
+            } catch (err) {
+                showError('Error al resolver. Verifica la sintaxis del problema.');
+            }
+        }
+
+        function showError(message) {
+            const errorDiv = document.getElementById('error');
+            errorDiv.textContent = message;
+            errorDiv.classList.remove('hidden');
+        }
+
+        function showResult(input, output, steps) {
+            const resultDiv = document.getElementById('result');
+            resultDiv.innerHTML = `
+                <div class="result-header">
+                    <h3>Solución:</h3>
+                    <button class="btn-copy" onclick="copyResult('${output.replace(/'/g, "\\'")}')">
+                        📋 Copiar
+                    </button>
+                </div>
+                <div class="steps">
+                    ${steps.map((step, idx) => `
+                        <div class="step">
+                            <span class="step-number">${idx + 1}.</span> ${step}
+                        </div>
+                    `).join('')}
+                </div>
+                <div class="final-result">
+                    <div>${output}</div>
+                </div>
+            `;
+            resultDiv.classList.remove('hidden');
+        }
+
+        function copyResult(text) {
+            navigator.clipboard.writeText(text).then(() => {
+                alert('¡Resultado copiado!');
+            });
+        }
+
+        function clearAll() {
+            document.getElementById('input').value = '';
+            document.getElementById('error').classList.add('hidden');
+            document.getElementById('result').classList.add('hidden');
+        }
+
+        function addToHistory(input, output) {
+            const timestamp = new Date().toLocaleTimeString();
+            history.unshift({ input, output, timestamp });
+            history = history.slice(0, 10);
+            updateHistory();
+        }
+
+        function updateHistory() {
+            const historyDiv = document.getElementById('history');
+            const historySection = document.getElementById('historySection');
+            
+            if (history.length === 0) {
+                historySection.classList.add('hidden');
+                return;
+            }
+
+            historySection.classList.remove('hidden');
+            historyDiv.innerHTML = history.map(item => `
+                <div class="history-item" onclick="document.getElementById('input').value = '${item.input.replace(/'/g, "\\'")}'; window.scrollTo(0, 0);">
+                    <div class="history-time">${item.timestamp}</div>
+                    <div class="history-input">${item.input}</div>
+                    <div class="history-output">= ${item.output}</div>
+                </div>
+            `).join('');
+        }
+
+        function clearHistory() {
+            history = [];
+            updateHistory();
+        }
+
+        // Enter para resolver
+        document.getElementById('input').addEventListener('keypress', (e) => {
+            if (e.key === 'Enter' && !e.shiftKey) {
+                e.preventDefault();
+                solve();
+            }
+        });
+    </script>
+</body>
+</html>
